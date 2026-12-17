@@ -1,6 +1,6 @@
 {
   "name": "waiyuan-workbench",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "外援工作台（分享版）：一个窗口里网格嵌入多个自定义网页，本机登录态持久，站点与密钥由使用者自行配置。",
   "main": "main.js",
   "private": true,

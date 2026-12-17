@@ -2,7 +2,7 @@
 slug: waiyuan-workbench
 displayName: 外援工作台
 name: waiyuan-workbench
-version: 1.0.0
+version: 1.0.1
 summary: 把多个网页版 AI 装进一个桌面窗口的网格：嵌入网页可自定、站点密钥自配、不含预置凭证；含跨智能体安装器与 DSH 插件。
 description: 安装、启动与配置「外援工作台」——一个独立桌面窗口，用 1/2/4/6/8 格网格嵌入多个可自定义的网页（网页版 AI 等），每个站点的登录态只保存在本机，站点清单与站点请求头密钥由使用者自己配置。Use when the user mentions 外援工作台、网页版外援、多席网页工作台、嵌入网页的桌面工作台，或要求安装、启动、增删其中的嵌入网页。
 license: MIT
@@ -36,6 +36,8 @@ homepage: https://github.com/changwei-law/waiyuan-workbench
    ```sh
    node scripts/install.mjs --mirror https://npmmirror.com/mirrors/electron/
    ```
+
+   从 SkillHub 等渠道安装的技能包可能不含 `.command` 扩展名（平台过滤）；安装器会在安装根目录自动生成 `安装外援工作台.command` 与 `启动外援工作台.command` 两个可执行文件，不影响 macOS 双击使用。
 
 ## 常用命令
 

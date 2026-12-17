@@ -1,6 +1,6 @@
 {
   "name": "dsh-waiyuan-workbench",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "外援工作台（分享版）DSH 插件：状态、启动与站点管理。",
   "private": true,
   "type": "module",

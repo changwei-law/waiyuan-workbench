@@ -6,7 +6,7 @@ if ! command -v node >/dev/null 2>&1; then
   echo "需要先安装 Node.js 18 或更高版本。"
   echo ""
   echo "可以请一个能运行命令的智能体读取本目录的 SKILL.md，让它帮你安装；"
-  echo "也可以把本目录发给来福处理。"
+  echo "也可以把本目录交给一个能运行命令的智能体处理。"
   echo ""
   read -r -p "按回车关闭…" _
   exit 1

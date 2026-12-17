@@ -116,6 +116,71 @@ function copyPackage(target) {
   fs.mkdirSync(path.join(to, 'data'), { recursive: true, mode: 0o700 })
 }
 
+const INSTALL_COMMAND = `#!/bin/bash
+# 双击安装外援工作台（macOS）。
+cd "$(dirname "$0")" || exit 1
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "需要先安装 Node.js 18 或更高版本。"
+  echo ""
+  echo "可以请一个能运行命令的智能体读取本目录的 SKILL.md，让它帮你安装；"
+  echo "也可以把本目录交给一个能运行命令的智能体处理。"
+  echo ""
+  read -r -p "按回车关闭…" _
+  exit 1
+fi
+
+node scripts/install.mjs "$@"
+status=$?
+echo ""
+if [ "$status" -eq 0 ]; then
+  echo "安装完成。"
+else
+  echo "安装脚本没有完全成功，请把上面的提示截图发给人看。"
+fi
+read -r -p "按回车关闭…" _
+exit "$status"
+`
+
+const START_COMMAND = `#!/bin/bash
+# 双击启动已安装的外援工作台（macOS）。
+cd "$(dirname "$0")" || exit 1
+
+if [ -f "$HOME/.waiyuan-workbench/bin/waiyuan.cjs" ]; then
+  ENTRY="$HOME/.waiyuan-workbench/bin/waiyuan.cjs"
+elif [ -f "$(pwd)/bin/waiyuan.cjs" ]; then
+  ENTRY="$(pwd)/bin/waiyuan.cjs"
+else
+  echo "还没有安装外援工作台。请先双击「安装外援工作台.command」。"
+  read -r -p "按回车关闭…" _
+  exit 1
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "需要 Node.js 18 或更高版本才能启动。"
+  read -r -p "按回车关闭…" _
+  exit 1
+fi
+
+node "$ENTRY" start
+sleep 2
+`
+
+function ensureLaunchers(target) {
+  // SkillHub 等渠道会过滤 .command 扩展名；安装时在这里生成，确保装完仍有双击入口。
+  const launchers = [
+    ['安装外援工作台.command', INSTALL_COMMAND],
+    ['启动外援工作台.command', START_COMMAND],
+  ]
+  for (const [name, content] of launchers) {
+    const file = path.join(target, name)
+    if (!fs.existsSync(file)) fs.writeFileSync(file, content, { mode: 0o755 })
+    try {
+      fs.chmodSync(file, 0o755)
+    } catch {}
+  }
+}
+
 function electronReady(appDir) {
   const electronPkg = path.join(appDir, 'node_modules', 'electron')
   if (!fs.existsSync(path.join(electronPkg, 'package.json'))) return false
@@ -227,6 +292,7 @@ async function main() {
   }
 
   copyPackage(target)
+  ensureLaunchers(target)
   console.log('✅ 程序已复制到：' + target)
 
   let depsOk = true
