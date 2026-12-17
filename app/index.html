@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:" />
+<title>外援工作台</title>
+<style>
+  :root{
+    --bg:#161617; --bg2:#1c1c1e; --panel:rgba(44,44,46,.78); --panel-solid:#2c2c2e;
+    --line:rgba(255,255,255,.09); --line-strong:rgba(255,255,255,.16);
+    --text:#f5f5f7; --dim:rgba(235,235,245,.60); --faint:rgba(235,235,245,.38);
+    --blue:#0a84ff; --green:#30d158; --amber:#ff9f0a; --red:#ff453a;
+    --r-win:13px; --r-panel:11px; --r-ctrl:8px;
+    --font:-apple-system,"SF Pro Text","SF Pro Display","PingFang SC","Helvetica Neue",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--text);
+    font:13px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden;letter-spacing:.1px}
+  .drag{-webkit-app-region:drag}
+  .nodrag{-webkit-app-region:no-drag}
+  button, input, select{font-family:var(--font)}
+  button{cursor:pointer}
+
+  #bar{height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;
+    background:linear-gradient(180deg,rgba(58,58,60,.55),rgba(28,28,30,.72));
+    backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid var(--line);overflow:hidden}
+  body.platform-darwin #bar{padding-left:84px}
+  #brand{font-size:13.5px;font-weight:600;letter-spacing:.2px;white-space:nowrap;flex:none}
+  .seg{display:flex;gap:1px;background:rgba(255,255,255,.06);border-radius:8px;padding:2px}
+  #sites{display:flex;flex-wrap:nowrap;align-items:center;gap:1px;padding:2px 8px;
+    flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  #sites::-webkit-scrollbar{display:none}
+  #sites.overflow{
+    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
+    mask-image:linear-gradient(to right,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
+    scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+  #sites.overflow::-webkit-scrollbar{display:block;height:4px}
+  #sites.overflow::-webkit-scrollbar-thumb{background:transparent;border-radius:2px}
+  #sites.overflow:hover::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25)}
+  #sites button{flex:none;white-space:nowrap}
+  .seg button{border:0;background:transparent;color:var(--dim);font-size:12px;font-weight:500;
+    padding:3px 11px;border-radius:6px;transition:background .12s,color .12s}
+  .seg button:hover{color:var(--text)}
+  .seg button.on{background:rgba(255,255,255,.16);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .spacer{flex:1}
+  .btn{height:26px;padding:0 11px;border-radius:var(--r-ctrl);border:1px solid var(--line-strong);
+    background:rgba(255,255,255,.07);color:var(--text);font-size:12px;font-weight:500;
+    white-space:nowrap;transition:background .12s}
+  .btn:hover{background:rgba(255,255,255,.13)}
+  .btn:active{background:rgba(255,255,255,.05)}
+  .btn.primary{background:rgba(10,132,255,.24);border-color:rgba(10,132,255,.55);color:#bfe1ff}
+  .btn.primary:hover{background:rgba(10,132,255,.34)}
+  .btn.danger-ghost{color:#ffb4ae;border-color:rgba(255,69,58,.35)}
+  .btn.danger-ghost:hover{background:rgba(255,69,58,.16)}
+  .btn.small{height:23px;padding:0 8px;font-size:11.5px}
+
+  #grid{position:absolute;top:52px;left:0;right:0;bottom:0;display:grid;gap:9px;padding:9px}
+  #grid.g1{grid-template-columns:1fr;grid-template-rows:1fr}
+  #grid.g2{grid-template-columns:repeat(2,1fr);grid-template-rows:1fr}
+  #grid.g4{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr)}
+  #grid.g6{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
+  #grid.g8{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr)}
+  #grid.modal-open .panel .pw{visibility:hidden}
+
+  .panel{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--r-panel);
+    overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 24px rgba(0,0,0,.28)}
+  .panel:focus-within{border-color:rgba(10,132,255,.55);box-shadow:0 0 0 3px rgba(10,132,255,.18)}
+  .ph{height:34px;flex:none;display:flex;align-items:center;gap:7px;padding:0 9px;
+    background:linear-gradient(180deg,rgba(58,58,60,.42),rgba(44,44,46,.30));
+    border-bottom:1px solid var(--line)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none;
+    box-shadow:0 0 0 1px rgba(0,0,0,.25) inset}
+  .dot.on{background:var(--green)} .dot.err{background:var(--red)} .dot.load{background:var(--amber)}
+  .ph .pk{border:0;background:transparent;color:var(--text);font-size:12.5px;font-weight:590;
+    padding:2px 4px;border-radius:6px;max-width:150px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;flex:none}
+  .ph .pk:hover{background:rgba(255,255,255,.10)}
+  .ph .zm{border:0;background:transparent;color:var(--dim);font-size:12px;padding:1px 3px;
+    border-radius:5px;font-variant-numeric:tabular-nums}
+  .ph .zm:hover{background:rgba(255,255,255,.10);color:var(--text)}
+  .ph .i{border:0;background:transparent;color:var(--dim);font-size:12.5px;padding:2px 5px;
+    border-radius:6px;line-height:1.2}
+  .ph .i:hover{background:rgba(255,255,255,.10);color:var(--text)}
+
+  #grid.g6 .ph,#grid.g8 .ph{height:32px;padding:0 7px;gap:5px}
+  #grid.g6 .ph .pk,#grid.g8 .ph .pk{max-width:104px;font-size:12px}
+  #grid.g8 .ph .zm{font-size:11.5px}
+  #grid.g8 .ph .i{padding:2px 4px}
+
+  .pw{flex:1;position:relative;min-height:0;background:#fff}
+  webview{width:100%;height:100%;border:0;display:flex}
+  .mask{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:var(--dim);font-size:12.5px;background:var(--panel-solid);text-align:center;padding:20px}
+
+  .ph-menu{position:absolute;top:36px;left:8px;z-index:60;display:none;
+    grid-template-columns:repeat(2,minmax(100px,1fr));gap:3px;padding:6px;
+    background:rgba(58,58,60,.92);backdrop-filter:blur(24px) saturate(180%);
+    -webkit-backdrop-filter:blur(24px) saturate(180%);
+    border:1px solid var(--line-strong);border-radius:11px;
+    box-shadow:0 18px 44px rgba(0,0,0,.55);max-height:72%;overflow:auto;min-width:240px}
+  .ph-menu.show{display:grid}
+  .ph-menu .it{padding:6px 9px;border-radius:6px;font-size:12.5px;white-space:nowrap}
+  .ph-menu .it:hover{background:var(--blue);color:#fff}
+  .ph-menu .it.on{background:rgba(255,255,255,.14);font-weight:600}
+  .ph-menu .grp{grid-column:1/-1;font-size:11px;color:var(--faint);padding:6px 6px 2px;letter-spacing:.2px}
+
+  .empty{grid-column:1/-1;grid-row:1/-1;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:12px;color:var(--dim);text-align:center}
+  .empty b{color:var(--text);font-size:15px}
+
+  .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+    padding:24px;background:rgba(0,0,0,.58);backdrop-filter:blur(10px)}
+  .modal.show{display:flex}
+  .sheet{width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 48px);display:flex;flex-direction:column;
+    background:var(--panel-solid);border:1px solid var(--line-strong);border-radius:14px;
+    box-shadow:0 24px 80px rgba(0,0,0,.62);overflow:hidden}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:15px 18px;border-bottom:1px solid var(--line);background:rgba(58,58,60,.4);flex:none}
+  .sheet-head h2{margin:0;font-size:15px;font-weight:600}
+  .sheet-body{padding:16px 18px 18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .section-head b{font-size:13px}
+  .section-head .hint{margin-left:8px}
+  .hint{font-size:11.5px;color:var(--faint);line-height:1.55}
+  .site-list{display:flex;flex-direction:column;gap:7px}
+  .site-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);
+    border-radius:10px;background:rgba(255,255,255,.03)}
+  .site-row .info{min-width:0;flex:1}
+  .site-row .name{font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:7px}
+  .site-row .url{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .site-row .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+  .badge{font-size:10.5px;line-height:1.4;padding:1px 6px;border-radius:999px;border:1px solid var(--line);
+    color:var(--faint);white-space:nowrap}
+  .badge.on{color:#9fe3b4;border-color:rgba(48,209,88,.35);background:rgba(48,209,88,.10)}
+  .badge.warn{color:#ffd07a;border-color:rgba(255,159,10,.35);background:rgba(255,159,10,.10)}
+  .site-row .actions{display:flex;gap:4px;flex:none}
+  .empty-list{padding:16px;border:1px dashed var(--line-strong);border-radius:10px;color:var(--dim);
+    text-align:center;font-size:12.5px}
+  .site-form{padding:13px;border:1px solid var(--line-strong);border-radius:11px;background:rgba(255,255,255,.04);
+    display:flex;flex-direction:column;gap:10px}
+  .site-form[hidden]{display:none}
+  .form-title{font-weight:600;font-size:12.5px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .site-form label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--dim)}
+  .site-form label.full{grid-column:1/-1}
+  .site-form input,.site-form select{height:29px;padding:0 9px;border-radius:7px;
+    border:1px solid var(--line-strong);background:rgba(0,0,0,.24);color:var(--text);font-size:12.5px;outline:none}
+  .site-form input:focus,.site-form select:focus{border-color:rgba(10,132,255,.7)}
+  .site-form input:disabled{opacity:.45}
+  .form-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .data-box{padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.16);
+    display:flex;flex-direction:column;gap:8px}
+  .data-line{font-size:11.5px;color:var(--dim);word-break:break-all}
+  .data-line code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
+    color:var(--text);background:rgba(255,255,255,.06);padding:2px 5px;border-radius:5px}
+  .data-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .sheet-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding-top:2px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);z-index:200;
+    padding:8px 13px;border-radius:9px;border:1px solid var(--line-strong);background:rgba(28,28,30,.94);
+    color:var(--text);font-size:12.5px;box-shadow:0 12px 32px rgba(0,0,0,.5);
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:min(80vw,560px)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:720px){
+    .form-grid{grid-template-columns:1fr}
+    .site-row{flex-wrap:wrap}
+    .site-row .actions{width:100%;justify-content:flex-end}
+  }
+</style>
+</head>
+<body>
+  <div id="bar" class="drag">
+    <div id="brand" class="nodrag">外援工作台</div>
+    <div class="seg nodrag" id="layout">
+      <button data-l="g1">1</button><button data-l="g2">2</button><button data-l="g4">4</button><button data-l="g6">6</button><button data-l="g8">8</button>
+    </div>
+    <div class="seg nodrag" id="sites"></div>
+    <div class="spacer"></div>
+    <button class="btn nodrag" id="openSettings" title="管理要嵌入的网页与本站密钥">设置</button>
+    <button class="btn nodrag" id="openChrome" title="用系统浏览器打开当前格这一站">用浏览器打开</button>
+    <button class="btn nodrag" id="reloadAll">全部刷新</button>
+  </div>
+  <div id="grid" class="g4"></div>
+
+  <div id="settings" class="modal" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet-head">
+        <h2 id="settingsTitle">工作台设置</h2>
+        <button class="btn" id="settingsClose">完成</button>
+      </div>
+      <div class="sheet-body">
+        <div class="section-head">
+          <div><b>嵌入的网页</b><span class="hint">每个格子都可以选这里任意一个站点</span></div>
+          <button class="btn primary" id="addSite">＋ 新增站点</button>
+        </div>
+        <div id="siteList" class="site-list"></div>
+
+        <div id="siteForm" class="site-form" hidden>
+          <div class="form-title" id="siteFormTitle">新增站点</div>
+          <div class="form-grid">
+            <label>名称<input id="fName" maxlength="40" placeholder="例如 Claude" /></label>
+            <label>分组<input id="fGroup" maxlength="30" placeholder="例如 AI 外援（可留空）" /></label>
+            <label class="full">网址<input id="fUrl" placeholder="https://… 必填" /></label>
+            <label>网络
+              <select id="fProxy">
+                <option value="system">跟随系统代理</option>
+                <option value="direct">直连，不走代理</option>
+              </select>
+            </label>
+            <label>站点 ID
+              <input id="fId" disabled />
+            </label>
+            <label>请求头名称（可选）<input id="fHeader" maxlength="64" placeholder="例如 Authorization" /></label>
+            <label>密钥（可选）<input id="fKey" type="password" autocomplete="new-password" placeholder="留空则保持不变" /></label>
+          </div>
+          <div class="hint" id="fHint"></div>
+          <div class="form-actions">
+            <button class="btn" id="siteCancel">取消</button>
+            <button class="btn danger-ghost" id="siteClearKey">清除已存密钥</button>
+            <button class="btn primary" id="siteSave">保存站点</button>
+          </div>
+        </div>
+
+        <div class="data-box">
+          <div class="section-head">
+            <b>本机数据</b>
+            <div class="data-actions">
+              <button class="btn small" id="openDataDir">打开数据目录</button>
+              <button class="btn small danger-ghost" id="clearAllData">清除全部登录态</button>
+            </div>
+          </div>
+          <div class="data-line"><code id="dataDirText"></code></div>
+          <div class="hint">站点配置、登录态与密钥只保存在本机。分享给他人前，请不要把 data 目录一起打包。</div>
+        </div>
+
+        <div class="sheet-foot">
+          <button class="btn small" id="reloadConfig">从配置文件重新载入</button>
+          <button class="btn small danger-ghost" id="resetSites">恢复默认站点</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

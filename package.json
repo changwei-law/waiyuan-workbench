@@ -1,0 +1,20 @@
+{
+  "name": "waiyuan-workbench-share",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://github.com/changwei-law/waiyuan-workbench",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/changwei-law/waiyuan-workbench.git"
+  },
+  "description": "外援工作台（分享版）：可配置嵌入网页的桌面网格工作台，不含密钥与机构专用入口。",
+  "scripts": {
+    "install:local": "node scripts/install.mjs",
+    "start": "node bin/waiyuan.cjs start",
+    "status": "node bin/waiyuan.cjs status"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

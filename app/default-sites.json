@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "sites": [
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "url": "https://chat.deepseek.com/",
+      "group": "AI 外援",
+      "proxy": "system",
+      "header": ""
+    },
+    {
+      "id": "doubao",
+      "name": "豆包",
+      "url": "https://www.doubao.com/chat/",
+      "group": "AI 外援",
+      "proxy": "system",
+      "header": ""
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi",
+      "url": "https://www.kimi.com/",
+      "group": "AI 外援",
+      "proxy": "system",
+      "header": ""
+    },
+    {
+      "id": "tongyi",
+      "name": "通义千问",
+      "url": "https://www.qianwen.com/",
+      "group": "AI 外援",
+      "proxy": "system",
+      "header": ""
+    },
+    {
+      "id": "chatglm",
+      "name": "智谱清言",
+      "url": "https://chatglm.cn/main/alltoolsdetail",
+      "group": "AI 外援",
+      "proxy": "system",
+      "header": ""
+    },
+    {
+      "id": "wenxin",
+      "name": "文心",
+      "url": "https://wenxin.baidu.com/",
+      "group": "AI 外援",
+      "proxy": "system",
+      "header": ""
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "url": "https://chatgpt.com/",
+      "group": "AI 外援",
+      "proxy": "system",
+      "header": ""
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "url": "https://gemini.google.com/app",
+      "group": "AI 外援",
+      "proxy": "system",
+      "header": ""
+    },
+    {
+      "id": "flk",
+      "name": "国家法律法规数据库",
+      "url": "https://flk.npc.gov.cn/index",
+      "group": "公共检索",
+      "proxy": "system",
+      "header": ""
+    }
+  ]
+}

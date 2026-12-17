@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Waiyuan workbench",
+    "description": "Status, launch, and site management for the Waiyuan workbench: a desktop grid of customizable web pages. Site keys are set by the user in the app and never pass through this plugin."
+  }
+}
